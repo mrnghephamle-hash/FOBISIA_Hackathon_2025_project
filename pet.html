@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title>Overview</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="https://pyscript.net/releases/2025.8.1/core.css" />
+        <script type="module" src="https://pyscript.net/releases/2025.8.1/core.js"></script>
+        <link rel="stylesheet" href="style.css"></link>
+        <script type="module"> //loading screen
+            const loading = document.getElementById('loading');
+            addEventListener('py:ready', () => loading.close());
+            loading.showModal();
+        </script>
+    </head>
+    <body>
+        <dialog id="loading">
+            <h1>Loading...</h1>
+        </dialog>
+            <header style="position: relative; display: flex; align-items: flex-start; justify-content: space-between;">
+            <img src="leaf-512.png" alt="Green Leaf"> <!--Top left logo-->
+            <h3 id="username" style="margin-bottom: 0;">Username</h3>
+        </header>
+       <div class="main-layout">
+            <ul class="navbar">
+                <li><a href="pet.html"> <!--Link to pet page-->
+                    <img src="https://images.emojiterra.com/google/android-11/512px/1f431.png" alt="Pet" style="width:32px;height:32px;"> Pet
+                </a></li>
+                <li class="current"><a href="tasks.html"> <!--Link to tasks page or current page-->
+                    <img src="https://images.emojiterra.com/twitter/v13.1/512px/1f4dd.png" alt="Checklist" style="width:32px;height:32px;"> Tasks
+                </a></li>
+            </ul>
+            <div class="content"> <!--add stuff in here-->
+                <div id="cat-mood-box" style="grid-column: 1 / span 2; text-align: center;">
+                        <button id="cat-btn" style="background: none; border: none; padding: 0; cursor: pointer; outline: none;">
+                            <img id="cat-img" py-click="patting" src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" alt="Cat Mood" style="width:180px;height:180px;border-radius:20px;box-shadow:0 2px 12px #aaa;">
+                        </button>
+                    <div style="margin: 10px 0; font-weight: bold;" id="cat-mood-label">Happy</div>
+                    <div style="margin: 10px 0;" id="pat-message"></div>
+                    <div style="margin: 20px 0;">
+                        <button data-mood="0">Happy</button>
+                        <button data-mood="1">Sad</button>
+                        <button data-mood="2">Angry</button>
+                        <button data-mood="3">Sleepy</button>
+                        <button data-mood="4">Surprised</button>
+                    </div>
+                </div>
+                <div id="box1">
+                    <p id="output"></p>
+                </div>
+                <div id="box2">
+          <p id="currency_lvl">Pet food: </p>
+          <script>
+          // Shared currency functions
+          function getCurrency() {
+            let currency = localStorage.getItem("currency");
+            if (currency === null) {
+              currency = 0;
+              localStorage.setItem("currency", currency);
+            }
+            return parseInt(currency, 10);
+          }
+          function setCurrency(value) {
+            localStorage.setItem("currency", value);
+            document.getElementById("currency_lvl").innerHTML = "Pet food: " + value;
+          }
+
+          // Shared hunger functions
+          function getHunger() {
+            let hunger = localStorage.getItem("hunger");
+            if (hunger === null) {
+              hunger = 0;
+              localStorage.setItem("hunger", hunger);
+            }
+            return parseInt(hunger, 10);
+          }
+          function setHunger(value) {
+            value = parseInt(value, 10);
+            if (isNaN(value)) value = 0;
+            localStorage.setItem("hunger", value);
+            document.getElementById("hunger").innerHTML = "Hunger: " + value;
+
+          }
+
+          // On page load, display currency and hunger
+          document.addEventListener("DOMContentLoaded", function() {
+            setCurrency(getCurrency());
+            setHunger(getHunger());
+          });
+          </script>
+                    <p>Feed:</p>
+                    <button py-click="feed">Press</button>
+                </div>
+                <div id="box3">
+                    <p>Current level</p>
+                    <p>Tasks</p>
+                </div>
+                <div id="box4">
+                    <p id="happiness"></p>
+                    <p id="hunger">Hunger: </p>
+                    <p id="health"></p>
+                </div>
+            </div>
+        
+  <py-script>
+from js import document, window, fetch
+from pyscript import display
+import asyncio
+from datetime import datetime
+import random
+
+canTuck = False
+sick = False
+sleeping = False
+happiness = 10
+hunger = 0
+health = 0
+dt_logout = datetime.now()
+
+def save_data():
+  global happiness, hunger, health
+  window.localStorage.setItem("happiness", happiness)
+  window.localStorage.setItem("hunger", hunger)
+  window.localStorage.setItem("health", health)
+  document.getElementById("happiness").value = happiness
+  document.getElementById("hunger").innerHTML = f"Hunger: {hunger}"
+  document.getElementById("hunger").value = hunger
+  document.getElementById("health").value = health
+
+
+
+def patting(event):
+    global sleeping, canTuck, happiness
+    if sleeping == True:
+        sleeping = False
+        happiness += 10
+    elif canTuck == True:
+        #Tuck animation
+        sleeping = True
+        canTuck = False
+        happiness = pChange(happiness, "high", 100)
+    else:
+        # Patting animation
+        happiness = pChange(happiness, "medium", 100)
+    cap_stats()
+    display("Pat function executed", target = "output")
+
+def r(x):  # slight variation for a multiplier. feels less algorithmic
+    return random.uniform(0.85, 1.15) * x
+
+def pChange(value, amount, limit): # change something proportionally. format (value to change, word amount to change it by, what is the limit)
+  if amount == "high": # m is used for division later. reciprocal type beat
+    m = r(2)
+  elif amount == "medium":
+    m = r(3.5)
+  elif amount == "low":
+    m = r(5)
+  difference = limit - value
+  value = limit - difference/m # if done forever, value will approach limit
+  return value
+
+def cap_stats():
+  global happiness, health, hunger
+  happiness = min(happiness, 100)
+  health = min(health, 100)
+  hunger = min(hunger, 100)
+
+
+def first_login():
+  global happiness, health, hunger
+  happiness += 100
+  hunger += 100
+  health += 100
+  now = datetime.now()
+  cap_stats()
+  window.localStorage.setItem("firstLogin", "not")
+  save_data()
+  display(health, target="output")
+  display("First login stats set", target = "output")
+
+def on_login(dt_current_time, dt_last_logout_time, streak):
+  display("not first time", target="output")
+  global happiness, health, hunger, sleeping, canTuck
+  happiness = float(window.localStorage.getItem("happiness"))
+  hunger_str = window.localStorage.getItem("hunger")
+  if hunger_str is not None and hunger_str != "" and hunger_str.isdigit():
+    hunger = int(hunger_str)
+  else:
+    window.localStorage.setItem("hunger", hunger)
+  health = float(window.localStorage.getItem("health"))
+  display(hunger, target="output")
+  current_hour = dt_current_time.strftime("%H")
+  if int(current_hour) >= 21 or int(current_hour) <= 10: # to check for sleeping and stuff
+    sleeping = True
+  elif int(current_hour) >= 20 or int(current_hour) <= 21:
+    canTuck = True
+  else:
+    sleeping = False
+    canTuck = False
+  off = dt_current_time - dt_last_logout_time
+  display(off, target="output")
+  # (Determine whether there was sleeptime between last logout and current login session)
+
+  # ====== passively decreasing when logged out: mood (social, fun), food (hunger) =============
+  waitHrs = off.total_seconds() / 3600.0
+  lonelyPerHour = r(7) #(no other factor except user, so more ways to increase)
+  hungerPerHour = r(5) #probably decrease 50% per human meal to encourage feeding each time you eat (~50/5.5h except when sleeping)
+
+  if waitHrs > 1:
+    happiness -= (waitHrs - 1) * lonelyPerHour
+    hunger -= (waitHrs - 1) * hungerPerHour
+  cap_stats()
+  # ==========================-------------------------------------------------------===================
+  # presence automatically increasing mood
+  if not sleeping:  # Check if not logged in this hour
+    happiness = pChange(happiness, "medium", 100)
+
+  # day skip reaction
+  if waitHrs > 24:
+    global sick
+    #sick visuals on
+    sick = True  # Set sick status
+    hunger = pChange(hunger, "medium", 0)  # Decrease hunger bar
+    happiness = pChange(happiness, "high", 0)  # Decrease happiness
+
+  if hunger < 20 and happiness < 15:
+    health = pChange(health, "medium", 0) # Reduce health if hunger and happiness is too low
+  elif hunger < 15 or happiness < 10:
+    health = pChange(health, "low", 50)
+  save_data()
+
+# ===== active boost/penalty ==============
+def task_completed():
+  global sick, happiness, hunger
+  if sick:
+    # sick visuals off
+    sick = False
+    health = pChange(health, "medium", 100) # change higher after sleeping. it is recovering as the earth would.
+    happiness = pChange(happiness, "high", 100)
+    cap_stats()
+  
+def feed(event):
+  global currency, hunger
+  from js import getCurrency, setCurrency
+  currency = getCurrency()
+  if currency > 0:
+    currency -= 1
+    setCurrency(currency)
+    hunger += 10
+    window.localStorage.setItem("hunger", hunger)
+    cap_stats()
+    document.getElementById("hunger").innerHTML = f"Hunger: {hunger}"
+
+    
+
+
+
+catMoods = [
+  {"src": "https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif", "label": "Sick"},
+  {"src": "https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif", "label": "Hungry"},
+  {"src": "https://media.giphy.com/media/13CoXDiaCcCoyk/giphy.gif", "label": "Sleepy"},
+  {"src": "https://media.giphy.com/media/VbnUQpnihPSIgIXuZv/giphy.gif", "label": "Happy"},
+  {"src": "https://media.giphy.com/media/12PA1eI8FBqEBa/giphy.gif", "label": "Sad"}]
+
+catMoodIdx = 0;
+def setCatMood(idx):
+  global catMoodIdx
+  catMoodIdx = idx
+  document.getElementById('cat-img').src = catMoods[idx]["src"]
+  document.getElementById('cat-mood-label').textContent = catMoods[idx]["label"]
+
+
+
+streak = window.localStorage.getItem("streak") #retrieving the current streak from local storage
+if not bool(streak):
+    streak = 0
+else:
+    streak = int(streak)
+
+pre_time = window.localStorage.getItem("previousTime")
+display(pre_time, target="output")
+if bool(pre_time):
+    dt_logout = datetime.strptime(pre_time, "%Y%m%d%H%M%S")
+else:
+    dt_logout = datetime.now()
+    
+display(dt_logout, target="output")
+
+dt_now = datetime.now()
+
+flag = window.localStorage.getItem("firstLogin")
+if bool(flag):
+    on_login(dt_now, dt_logout, streak)
+else:
+    first_login()
+
+currency = window.localStorage.getItem("currency")
+if not bool(currency):
+    currency = 10
+else:
+    currency = int(currency)
+document.getElementById("currency_lvl").innerHTML = f"Pet food: {currency}"
+
+
+taskstr = window.localStorage.getItem("tasksLeft")
+if not bool(taskstr):
+    lastTime = window.localStorage.getItem("QDone") #retrieving the time when the questions were last done
+    if bool(lastTime):
+        task_completed
+
+document.getElementById("hunger").innerHTML = f"Hunger: {hunger}"
+
+if sick:
+  setCatMood(0)
+elif hunger < 40:
+  setCatMood(1)
+elif sleeping:
+  setCatMood(2)
+elif happiness >= 50:
+  setCatMood(3)
+elif happiness < 50:
+  setCatMood(4)
+
+currency = 100
+display(happiness, target="output")
+display(hunger, target="output")
+display(health, target="output")
+display(sick, target="output")
+
+
+</py-script>
+<!-- Only one cat-mood-box and one set of buttons below -->
+<script>
+const catMoods = [
+    {src: "https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif", label: "Sick"},
+    {src: "https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif", label: "Hungry"},
+    {src: "https://media.giphy.com/media/13CoXDiaCcCoyk/giphy.gif", label: "Sleepy"},
+    {src: "https://media.giphy.com/media/VbnUQpnihPSIgIXuZv/giphy.gif", label: "Happy"},
+    {src: "https://media.giphy.com/media/12PA1eI8FBqEBa/giphy.gif", label: "Sad"}
+];
+let catMoodIdx = 0;
+function setCatMood(idx) {
+    catMoodIdx = idx;
+    document.getElementById('cat-img').src = catMoods[idx].src;
+    document.getElementById('cat-mood-label').textContent = catMoods[idx].label;
+}
+
+document.querySelectorAll('#cat-mood-box button[data-mood]').forEach((btn, idx) => {
+    btn.addEventListener('click', function() { setCatMood(idx); });
+});
+setCatMood(0);
+
+
+function saveToLocalStorage() {
+let happiness = document.getElementById("happiness").value;
+let hunger = document.getElementById("hunger").value;
+let health = document.getElementById("health").value;
+
+let now = new Date();
+const year = now.getFullYear();
+const month = String(now.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+const day = String(now.getDate()).padStart(2, '0');
+const hour = String(now.getHours()).padStart(2, '0');
+const minute = String(now.getMinutes()).padStart(2, '0');
+const second = String(now.getSeconds()).padStart(2, '0');
+const numericDate = `${year}${month}${day}${hour}${minute}${second}`;
+
+localStorage.setItem('happiness', JSON.stringify(happiness));
+localStorage.setItem('hunger', JSON.stringify(hunger));
+localStorage.setItem('health', JSON.stringify(health));
+localStorage.setItem('previousTime', numericDate);
+}
+
+window.addEventListener('beforeunload', function (e) {
+saveToLocalStorage();
+e.preventDefault();
+e.returnValue = '';
+});
+
+document.addEventListener('visibilitychange', function () {
+if (document.visibilityState === 'hidden') {
+    saveToLocalStorage();
+}
+});
+
+
+// Detect page exit
+window.addEventListener('beforeunload', function (e) {
+saveToLocalStorage();
+e.preventDefault();
+e.returnValue = ''; // Required for some browsers
+});
+
+// Optional: Also save when visibility changes
+document.addEventListener('visibilitychange', function () {
+if (document.visibilityState === 'hidden') {
+    saveToLocalStorage();
+}
+});
+
+</script>
+    </body>
+</html>

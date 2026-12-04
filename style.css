@@ -1,0 +1,223 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    h1 {
+        font-size: 40px;
+    }
+    h2 {
+        font-size: 70px;
+    }
+    p {
+        font-size: 70px;
+    }
+}
+
+#loading {
+    outline: none; 
+    border: none; 
+    background: transparent;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #14532d;
+    padding: 20px;
+}
+
+#username {
+    float: right;
+    color: #fff;
+    text-shadow: 0 1px 4px #000a;
+}
+
+header img {
+    width:48px;
+    height:48px;
+}
+
+.navbar {
+    background: #1a984d;
+    overflow: hidden;
+    list-style-type: none;
+    margin: 0;
+    padding: 24px 0 24px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 20%;
+    min-height: 100vh;
+    border-radius: 0 32px 32px 0;
+    border-right: 1px solid #0e3a1d;
+    z-index: 1000;
+    box-shadow: 2px 0 12px 0 #14532d44;
+    position: relative;
+}
+.navbar li a {
+    display: flex;
+    align-items: center;
+    color: #fff;
+    text-align: left;
+    padding: 18px 24px;
+    text-decoration: none;
+    border-radius: 32px;
+    font-size: 1.1em;
+    gap: 12px;
+    width: 100%;
+    min-width: 160px;
+    min-height: 48px;
+    box-sizing: border-box;
+    background: transparent;
+    transition: background 0.2s, color 0.2s;
+}
+.navbar li a:hover {
+    background: #1e7a43;
+}
+.navbar .current a {
+    color: #fff;
+    background: #1e7a43;
+    border-radius: 32px;
+}
+.navbar li a:active, .navbar .current {
+    background: #1e7a43;
+    color: white;
+    border-radius: 32px;
+}
+
+.main-layout {
+    display: flex;
+    background: #2b67c7;
+    min-height: 90vh;
+    width: 100vw;
+}
+
+
+.content {
+    padding: 16px 2vw 16px 2vw;
+    margin-left: 0;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 12px 24px;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    color: #fff;
+}
+
+
+    .taskbox  {
+        margin: 6px 0;
+        display: block;
+        font-size: 70px;
+        .closebtn {
+            margin-left: 15px;
+            font-weight: bold;
+            color: #ffffff;
+            float: right;
+            font-size: 70px;
+            line-height: 120px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+    }
+
+
+.gridbox {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: 50px 50px;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background-color: transparent;
+    gap: 6px;
+}
+
+.slider{
+    .sliderContainer {
+    width: 100%; /* Full-width */
+    }
+
+    /* The slider itself */
+    #AnsInput {
+        -webkit-appearance: none; /* Override default CSS styles */
+        appearance: none;
+        width: 100%; /* Full-width */
+        height: 40x; /* Specified height */
+        background: #d3d3d3; /* Grey background */
+        outline: none; /* Remove outline */
+        opacity: 0.7; /* Set transparency (for mouse-over effects on hover) */
+        -webkit-transition: .2s; /* 0.2 seconds transition on hover */
+        transition: opacity .2s;
+        border-radius: 12px; /* Rounded corners */
+    }
+
+    #AnsInput:hover {
+        opacity: 1; /* Fully shown on mouse-over */
+    }
+
+    #AnsInput::-webkit-slider-thumb { /* The slider handle (use webkit (Chrome, Opera, Safari, Edge) */
+        -webkit-appearance: none;
+        appearance: none;
+        width: 50px;
+        height: 50px;
+        background: #04AA6D;
+        cursor: pointer;
+        border-radius: 50%; /* Circle */
+    }
+
+    #AnsInput::-moz-range-thumb { /* The slider handle (use moz (Firefox) */
+    width: 25px;
+    height: 25px;
+    background: #04AA6D;
+    cursor: pointer;
+    }
+}
+
+#buttonBox {
+    button {
+        background-color: #04AA6D;
+        border: none;
+        color: white;
+        padding: 20px 16px;
+        text-align: center;
+        text-decoration: none;
+        display: block;
+        font-size: 16px;
+        border-radius: 16px;
+    }
+
+    button:hover {
+        background-color: #d3d3d3;
+    }
+}
+
+
+@media screen and (max-width: 700px) { /*for phone aspect ratios*/
+    .navbar {   
+        width: 100%;
+        flex-direction: row;
+        border-radius: 0 0 32px 32px;
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+        min-height: unset;
+        align-items: center;
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .main-layout{
+        flex-direction: column;
+    }
+
+    .content {
+        grid-template-columns: 1fr;
+    }
+
+    .gridbox {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+    <head> <!--Mostly just set up-->
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title>Overview</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="https://pyscript.net/releases/2025.8.1/core.css" />
+        <script type="module" src="https://pyscript.net/releases/2025.8.1/core.js"></script>
+        <link rel="stylesheet" href="style.css"></link>
+        <script type="module"> //Loading screen code
+            const loading = document.getElementById('loading');
+            addEventListener('py:ready', () => loading.close());
+            loading.showModal();
+        </script>
+    </head>
+    <body>
+        <dialog id="loading"> <!--The loading screen-->
+            <h1>Loading...</h1>
+        </dialog>
+        <header style="position: relative; display: flex; align-items: flex-start; justify-content: space-between;">
+            <img src="leaf-512.png" alt="Green Leaf"> <!--Top left logo-->
+            <h3 id="username" style="margin-bottom: 0;">Username</h3>
+        </header>
+        <div class="main-layout">
+            <ul class="navbar">
+                <li><a href="pet.html"> <!--Link to pet page-->
+                    <img src="https://images.emojiterra.com/google/android-11/512px/1f431.png" alt="Pet" style="width:32px;height:32px;"> Pet
+                </a></li>
+                <li class="current"><a href="tasks.html"> <!--Link to tasks page or current page-->
+                    <img src="https://images.emojiterra.com/twitter/v13.1/512px/1f4dd.png" alt="Checklist" style="width:32px;height:32px;"> Tasks
+                </a></li>
+            </ul>
+            <div class="content" style="position:relative; display:grid; grid-template-columns: 1fr 1fr; gap:0;"> <!--Where the main content is-->
+                <div style="position:absolute; top:10px; right:30px; text-align:right; width:fit-content; z-index:2; display:flex; gap:24px; align-items:center; background:#ffffff; border-radius:18px; box-shadow:0 2px 8px #0001; padding:12px 32px;">
+                    <div id="currentStreak" style="font-size:2.2em; font-weight:bold; color:#ff9800; line-height:1;"></div>
+                    <div id="currencyDisplay" style="font-size:2.2em; font-weight:bold; color:#04AA6D; line-height:1;"></div>
+                </div>
+ <script>
+                // Shared currency functions
+                function getCurrency() {
+                    let currency = localStorage.getItem("currency");
+                    if (currency === null) {
+                        currency = 0;
+                        localStorage.setItem("currency", currency);
+                    }
+                    return parseInt(currency, 10);
+                }
+                function setCurrency(value) {
+                    localStorage.setItem("currency", value);
+                    document.getElementById("currencyDisplay").innerHTML = "Pet Food: " + value;
+                }
+                // On page load, display currency
+                document.addEventListener("DOMContentLoaded", function() {
+                    setCurrency(getCurrency());
+                });
+                </script> <script>
+                // Shared currency functions
+                function getCurrency() {
+                    let currency = localStorage.getItem("currency");
+                    if (currency === null) {
+                        currency = 0;
+                        localStorage.setItem("currency", currency);
+                    }
+                    return parseInt(currency, 10);
+                }
+                function setCurrency(value) {
+                    localStorage.setItem("currency", value);
+                    document.getElementById("currencyDisplay").innerHTML = "Pet Food: " + value;
+                }
+                // On page load, display currency
+                document.addEventListener("DOMContentLoaded", function() {
+                    setCurrency(getCurrency());
+                });
+                </script>
+                <script type="py">
+                </script>
+                <div style="grid-column:1; grid-row:1;" id="box3"> <!--The box for the questions and slider-->
+                    <p>Questions (answer on a scale of 1-10):</p>
+                    <p id="questions"></p>
+                    <div class="gridbox" id="box4" style="margin-top:0.5em;">
+                        <div class="slider" id="sliderContainer" style="margin-top:0; margin-bottom:0;"><input type="range" id="AnsInput" min="1" max="10" value="5" py-input="sliderChange"></div>
+                        <div id="AnsValue">Value: 5</div>
+                        <div id="buttonBox"><button id="submitButton" py-click="submitAnswer">Submit</button></div>
+                    </div>
+                </div>
+                <div style="grid-column:1 / span 2; grid-row:2;" id="box1"> <!--The box for the task-->
+                    <div id="output"></div>
+                    <p>Tasks to do: </p> <!--5 tasks that is from a list-->
+                    <div class="taskbox" id="task1"><span class="closebtn" py-click="close"></span>1.</div>
+                    <div class="taskbox" id="task2"><span class="closebtn" py-click="close"></span>2.</div>
+                    <div class="taskbox" id="task3"><span class="closebtn" py-click="close"></span>3.</div>
+                    <div class="taskbox" id="task4"><span class="closebtn" py-click="close"></span>4.</div>
+                    <div class="taskbox" id="task5"><span class="closebtn" py-click="close"></span>5.</div>
+                </div>
+            </div>
+        </div>
+        
+        <script type="py">
+from pyscript import display
+from js import fetch, document, window
+import asyncio
+import datetime
+
+pyli = {}
+i=0
+answer_list = []
+tasks_to_do = []
+dailies_done = False
+
+
+async def pythonload(): #loading and executing code from an external python file i.e. able to access python file
+    code = await (await fetch("tasks.py")).text()
+    library = {}
+    global pyli
+    exec(code, library)
+    pyli.update(library) #updating the dictionary to store the functions and variables from test.py i.e. can use functions and variables from test.py in the main script
+
+def sliderChange(event): #triggered when slider is moved
+    slider = document.getElementById("AnsInput")
+    document.getElementById("AnsValue").innerHTML = "Value: " + slider.value #displaying the value of the slider
+
+def submitAnswer(event): #triggered when submit button is pressed
+    global i, tasks_to_do
+    if not dailies_done:
+        slider = document.getElementById("AnsInput")
+        answer_list.append(int(slider.value)) #storing the value of the slider in a list
+        i += 1
+        if i < len(pyli['list']):
+            document.getElementById("questions").innerHTML = pyli['list'][i] #displaying the next question
+        else:
+            document.getElementById("questions").innerHTML = "No more questions for today!" #if no more questions, display this message
+            document.getElementById("submitButton").style.cursor = "not-allowed"
+            document.getElementById("submitButton").disabled = True
+            increase_streak()
+            pyli['daily_questions_and_tasks'](pyli['task_list'], answer_list)
+            tasks_to_do = pyli['task_list_text'][0]
+            task_population()
+            window.localStorage.setItem("QDone", datetime.datetime.now().strftime("%Y %m %d %H %M %S")) #logging the time when the questions were last done
+    else:
+        document.getElementById("questions").innerHTML = "No more questions for today!" #if no more questions, display this message
+        document.getElementById("submitButton").style.cursor = "not-allowed"
+        document.getElementById("submitButton").disabled = True
+
+def task_population():
+    global tasks_to_do
+    for task in range(len(tasks_to_do)):
+        document.getElementById(f'task{task+1}').innerHTML = f'<span class="closebtn" py-click="close">✓</span>{task+1}. {tasks_to_do[task]}'
+    taskstr = ""
+    for j in range(len(tasks_to_do)):
+        taskstr = f'{taskstr};{tasks_to_do[j]}'
+    window.localStorage.setItem("tasksLeft", taskstr)
+
+def close(event):
+    event.target.parentElement.style.display = 'none' #hides the task when the close button is clicked
+    # Use JS to update currency for cross-page sync
+    from js import getCurrency, setCurrency
+    currency = getCurrency()
+    setCurrency(currency + 1)
+    global tasks_to_do
+    tasks_to_do.remove(event.target.parentElement.innerText[4:])
+    taskstr = ""
+    for j in range(len(tasks_to_do)):
+        taskstr = f'{taskstr};{tasks_to_do[j]}'
+    window.localStorage.setItem("tasksLeft", taskstr)
+    # Update currency display instead of output
+    document.getElementById("currencyDisplay").innerHTML = "Pet Food: " + str(currency + 1)
+
+def reseting():
+    global lastTime, reset, tasks_to_do, answer_list, i, dailies_done
+    lastTime = datetime.datetime.strptime(lastTime, "%Y %m %d %H %M %S")
+    currentTime = datetime.datetime.now()
+    delta = currentTime - lastTime
+    if delta.days >= 1: #if more than a day has passed since the last time the questions were done, reset the questions
+        i = 0
+        answer_list = []
+        tasks_to_do = []
+        dailies_done = False
+        document.getElementById("submitButton").style.cursor = "pointer"
+        document.getElementById("submitButton").disabled = False
+        for task in range(5):
+            document.getElementById(f'task{task+1}').innerHTML = f'<span class="closebtn" py-click="close"></span>{task+1}.'
+    else:
+        dailies_done = True
+        document.getElementById("submitButton").style.cursor = "not_allowed"
+        document.getElementById("submitButton").disabled = True
+    if delta.days > 2:
+        window.localStorage.setItem("streak", "0") #if more than 2 days have passed, reset the streak
+    reset = True
+
+def increase_streak():
+    global streak
+    streak += 1
+    window.localStorage.setItem("streak", str(streak))
+
+
+await pythonload()
+
+taskstr = window.localStorage.getItem("tasksLeft")
+if taskstr:
+    tasks_to_do = taskstr.split(";")[1:]
+    task_population()
+else:
+    tasks_to_do = []
+
+lastTime = window.localStorage.getItem("QDone") #retrieving the time when the questions were last done
+reset = False #variable to check if the questions need to be reset
+while not reset:
+    if lastTime:
+        reseting()
+    else:
+        lastTime = datetime.datetime.now() - datetime.timedelta(days=1) #if no time is logged, set the last time to a day ago to allow questions to be done
+        lastTime = lastTime.strftime("%Y %m %d %H %M %S")
+
+
+# Set streak and currency display on load
+
+streak = window.localStorage.getItem("streak")
+if not streak:
+    streak = 0
+else:
+    streak = int(streak)
+document.getElementById("currentStreak").innerHTML = "Streak: " + str(streak)
+# Currency display is now handled by setCurrency/getCurrency
+
+if not dailies_done:
+    document.getElementById("questions").innerHTML = pyli['list'][i]
+else:
+    document.getElementById("questions").innerHTML = "No more questions for today!" #if no more questions, display this message
+
+
+        </script>
+    </body>
+</html>
